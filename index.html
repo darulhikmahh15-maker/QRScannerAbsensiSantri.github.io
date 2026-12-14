@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scan Barcode Absensi - PPDH</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      /* Background gambar penuh layar */
+      background: url('bg-ponpes.jpg') no-repeat center center fixed;
+      background-size: cover;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+    }
+
+    /* Kartu Melayang Transparan (Glassmorphism) */
+    .card {
+      background: rgba(255, 255, 255, 0.251);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 20px 15px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 10px 25px #000000fc;
+      text-align: center;
+    }
+
+    .title-main {
+      font-size: 20px;
+      font-weight: bold;
+      color: #111;
+      margin-bottom: 15px;
+    }
+
+    /* Header Logo & Pesantren */
+    .header-info {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      margin-bottom: 20px;
+    }
+
+    .logo-img {
+      width: 100px;
+      height: auto;
+    }
+
+    .header-text {
+      text-align: left;
+      font-weight: 800;
+      font-size: 17px;
+      line-height: 1.2;
+      color: #1a252f;
+      letter-spacing: 0.5px;
+    }
+
+    /* Opsi Radio (Pulang / Kembali) */
+    .radio-container {
+      background: #ffffff;
+      border-radius: 30px;
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 16px;
+      color: #2c3e50;
+      cursor: pointer;
+    }
+
+    .radio-option input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #007bff;
+      cursor: pointer;
+    }
+
+    /* Opsi Dropdown Pilih Kelas */
+    .kelas-container {
+      background: #ffffff;
+      border-radius: 30px;
+      padding: 8px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      gap: 10px;
+    }
+
+    .kelas-container label {
+      font-weight: 700;
+      font-size: 15px;
+      color: #2c3e50;
+      white-space: nowrap;
+    }
+
+    .kelas-container select {
+      flex: 1;
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1.5px solid #cbd5e1;
+      font-weight: 700;
+      font-size: 15px;
+      color: #1a252f;
+      background-color: #f8fafc;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .kelas-container select:focus {
+      border-color: #007bff;
+    }
+
+    /* Reader Container */
+    #reader {
+      width: 100%;
+      background: transparent;
+      border: none !important;
+      margin-bottom: 15px;
+    }
+
+    #reader video {
+      border-radius: 12px;
+    }
+
+    /* Kotak Status Informasi */
+    .status-box {
+      background: #ffffff;
+      border-radius: 15px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      min-height: 45px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="title-main">Scan Barcode Absensi</div>
+
+    <!-- Header Logo + Nama Pesantren -->
+    <div class="header-info">
+      <!-- Menggunakan logo PPDH -->
+      <img class="logo-img" src="logo.png" alt="Logo PPDH">
+      <div class="header-text">
+        PONDOK<br> PESANTREN<br>DARUL HIKMAH
+      </div>
+    </div>
+
+    <!-- Pilihan Radio Button -->
+    <div class="radio-container">
+      <label class="radio-option">
+        <input type="radio" name="keterangan" value="Pulang"> Pulang
+      </label>
+      <label class="radio-option">
+        <input type="radio" name="keterangan" value="Kembali" checked> Kembali
+      </label>
+    </div>
+
+    <!-- Pilihan Kelas -->
+    <div class="kelas-container">
+      <label for="kelasSelect">Pilih Kelas:</label>
+      <select id="kelasSelect">
+        <option value="Kelas 1 A">Kelas 1 A</option>
+        <option value="Kelas 1 B">Kelas 1 B</option>
+        <option value="Kelas 2 A">Kelas 2 A</option>
+        <option value="Kelas 2 B">Kelas 2 B</option>
+        <option value="Kelas 3">Kelas 3</option>
+        <option value="Kelas 4">Kelas 4</option>
+        <option value="Kelas 5">Kelas 5</option>
+        <option value="Kelas 6">Kelas 6</option>
+      </select>
+    </div>
+
+    <!-- Area Scanner Barcode / QR -->
+    <div id="reader"></div>
+
+    <!-- Status Teks Peringatan/Berhasil -->
+    <div class="status-box" id="status">
+      Pilih menu di atas, lalu scan barcode...
+    </div>
+  </div>
+
+<script>
+  // Ganti dengan URL Google Apps Script milik Anda
+  const scriptURL = 'https://script.google.com/macros/s/AKfycbx7-3rlMVpqLaTIEm4nJJZMyddRpY3WiqmYkTWL-XYJDjwsuOo4YTADtylDDauIw_aK/exec';
+
+  const statusDiv = document.getElementById('status');
+  let isScanning = false;
+
+  // 1. Inisialisasi file audio dari folder local / project
+  const beepAudio = new Audio('beep.mp3');
+
+  // Fungsi untuk memutar suara audio
+  function playBeepSound() {
+    beepAudio.currentTime = 0;
+    beepAudio.play().catch(e => {
+      console.error("Gagal memutar audio:", e);
+    });
+  }
+
+  // 2. Eksekusi Hasil Scan (Aman dari TypeError)
+  function onScanSuccess(decodedText) {
+    if (isScanning) return;
+    isScanning = true;
+
+    playBeepSound();
+
+    // Pengambilan Radio Button Keterangan
+    let pilihanKeterangan = 'Kembali';
+    const selectedRadio = document.querySelector('input[name="keterangan"]:checked');
+    if (selectedRadio) {
+      pilihanKeterangan = selectedRadio.value;
+    }
+
+    // Pengambilan Dropdown Kelas
+    const kelasElement = document.getElementById('kelasSelect');
+    const pilihanKelas = kelasElement ? kelasElement.value : 'Kelas 1 A';
+
+    statusDiv.innerHTML = "⏳ Mengirim data absensi...";
+
+    const formData = new FormData();
+    formData.append('id', decodedText);
+    formData.append('nama', decodedText);
+    formData.append('keterangan', pilihanKeterangan);
+    formData.append('kelas', pilihanKelas);
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', scriptURL, true);
+
+    xhr.onload = function() {
+      statusDiv.innerHTML = `✅ Absen Berhasil! <b>${decodedText}</b> (${pilihanKelas} - ${pilihanKeterangan})`;
+      setTimeout(() => {
+        isScanning = false;
+        statusDiv.innerHTML = "Pilih menu di atas, lalu scan barcode...";
+      }, 1000);
+    };
+
+    xhr.onerror = function() {
+      statusDiv.innerHTML = "❌ Gagal mengirim data. Coba lagi.";
+      isScanning = false;
+    };
+
+    xhr.send(formData);
+  }
+
+  // 3. Inisialisasi Library HTML5 QR Code
+  const html5QrcodeScanner = new Html5QrcodeScanner(
+    "reader",
+    {
+      fps: 15,
+      qrbox: { width: 220, height: 220 },
+      formatsToSupport: [
+        Html5QrcodeSupportedFormats.QR_CODE,
+        Html5QrcodeSupportedFormats.CODE_128,
+        Html5QrcodeSupportedFormats.CODE_39,
+        Html5QrcodeSupportedFormats.EAN_13
+      ]
+    },
+    /* verbose= */ false
+  );
+
+  html5QrcodeScanner.render(onScanSuccess);
+</script>
+
+</body>
+</html>
